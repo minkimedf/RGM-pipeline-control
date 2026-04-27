@@ -1,0 +1,412 @@
+/* 
+PIPELINE INTEGRITY
+8. CNP_CONSUMPTION_REVENUE_GAS
+*/
+USE DATABASE "${ev_database_retail}";
+SET PIPELINE_NAME = '8_CNP_CONSUMPTION_REVENUE_GAS';
+
+SET TOUTPUT1 = '${ev_database_retail}' || '.B2S_OUTPUTS.FDS_ALL_BVS_CONSUMPTIONREVENUE_GAS_MPRNDAILY';
+
+SET RUN_ID = (SELECT COALESCE(MAX(RUN_ID), 0) AS RUN_ID FROM "${ev_database_finance}".CONTROL.dim_pipeline_control_source
+where PIPELINE_NAME = $PIPELINE_NAME);
+
+-- SELECT $RUN_ID;
+
+SET PIPELINE_START_TIME = (
+  SELECT COALESCE(
+           MAX(PIPELINE_START_TIME),
+           '0000-01-01 00:00:00'::TIMESTAMP_NTZ
+         )
+  FROM "${ev_database_finance}".CONTROL.dim_pipeline_control_source
+  WHERE PIPELINE_NAME = $PIPELINE_NAME
+);
+
+INSERT INTO "${ev_database_finance}".CONTROL.DIM_PIPELINE_CONTROL_INTEGRITY (
+    RUN_ID, 
+    PIPELINE_NAME, 
+    PIPELINE_START_TIME,
+    CHECK_TYPE, 
+    COL_NAME, 
+    TOTAL_ROWS, 
+    NULL_THRESHOLD, 
+    NULL_COUNT, 
+    NULL_PERCENTAGE, 
+    NUM_MIN, 
+    NUM_MAX, 
+    NUM_VIOL_COUNT_MIN, 
+    NUM_VIOL_COUNT_MAX, 
+    CAT_IN_BOUND_VAR, 
+    CAT_THRESHOLD, 
+    CAT_OOB_COUNT, 
+    CAT_OOB_PERCENTAGE, 
+    DATE_MIN, 
+    DATE_MAX, 
+    DATE_VIOL_COUNT_MIN, 
+    DATE_VIOL_COUNT_MAX,
+    INTEGRITY_STATUS
+)
+
+
+WITH
+ctx AS (
+  SELECT
+    $run_id::INT           AS run_id,
+    $pipeline_name::STRING AS pipeline_name
+),
+
+cte_table1 AS (
+    SELECT 
+        $TOUTPUT1 AS SOURCE_TABLE,
+        *
+        FROM TABLE($TOUTPUT1)
+),
+
+-- Get total row count for percentage calculations
+table_stats AS (
+    SELECT 
+        $TOUTPUT1 AS SOURCE_TABLE,
+        COUNT(*) AS TOTAL_ROWS
+    FROM TABLE($TOUTPUT1)
+)
+
+-- ===== NULL checks =====
+, null_type AS (
+  SELECT
+    t.SOURCE_TABLE,
+    'NULL' AS check_type, 
+    'MARKET' AS col_name,
+    ts.TOTAL_ROWS,
+    ---
+    0.05 AS NULL_THRESHOLD,
+    COUNT_IF(MARKET IS NULL) AS NULL_COUNT,
+    ROUND((COUNT_IF(MARKET IS NULL) / ts.TOTAL_ROWS), 4) AS NULL_PERCENTAGE,
+    --
+    NULL AS NUM_MIN,
+    NULL AS NUM_MAX,
+    NULL AS NUM_VIOL_COUNT_MIN,
+    NULL AS NUM_VIOL_COUNT_MAX,
+    NULL AS CAT_IN_BOUND_VAR,
+    NULL AS CAT_THRESHOLD,
+    NULL AS CAT_OOB_COUNT,
+    NULL AS CAT_OOB_PERCENTAGE,
+    --
+    NULL AS DATE_MIN,
+    NULL AS DATE_MAX,
+    NULL AS DATE_VIOL_COUNT_MIN,
+    NULL AS DATE_VIOL_COUNT_MAX
+    
+    FROM cte_table1 t
+    CROSS JOIN table_stats ts
+    GROUP BY t.source_table, ts.TOTAL_ROWS
+  
+  UNION ALL
+  
+  SELECT
+    t.SOURCE_TABLE,
+    'NULL' AS check_type, 
+    'TARIFF_TYPE' AS col_name,
+    ts.TOTAL_ROWS,
+    ---
+    0.05 AS NULL_THRESHOLD,
+    COUNT_IF(TARIFF_TYPE IS NULL) AS NULL_COUNT,
+    ROUND((COUNT_IF(TARIFF_TYPE IS NULL) / ts.TOTAL_ROWS), 4) AS NULL_PERCENTAGE,
+    --
+    NULL AS NUM_MIN,
+    NULL AS NUM_MAX,
+    NULL AS NUM_VIOL_COUNT_MIN,
+    NULL AS NUM_VIOL_COUNT_MAX,
+    --
+    NULL AS CAT_IN_BOUND_VAR,
+    NULL AS CAT_THRESHOLD,
+    NULL AS CAT_OOB_COUNT,
+    NULL AS CAT_OOB_PERCENTAGE,
+    --
+    NULL AS DATE_MIN,
+    NULL AS DATE_MAX,
+    NULL AS DATE_VIOL_COUNT_MIN,
+    NULL AS DATE_VIOL_COUNT_MAX
+    
+    FROM cte_table1 t
+    CROSS JOIN table_stats ts
+    GROUP BY t.source_table, ts.TOTAL_ROWS
+
+    UNION ALL
+
+  
+  SELECT
+    t.SOURCE_TABLE,
+    'NULL' AS check_type, 
+    'TARIFF_NAME' AS col_name,
+    ts.TOTAL_ROWS,
+    ---
+    0.05 AS NULL_THRESHOLD,
+    COUNT_IF(TARIFF_NAME IS NULL) AS NULL_COUNT,
+    ROUND((COUNT_IF(TARIFF_NAME IS NULL) / ts.TOTAL_ROWS), 4) AS NULL_PERCENTAGE,
+    --
+    NULL AS NUM_MIN,
+    NULL AS NUM_MAX,
+    NULL AS NUM_VIOL_COUNT_MIN,
+    NULL AS NUM_VIOL_COUNT_MAX,
+    --
+    NULL AS CAT_IN_BOUND_VAR,
+    NULL AS CAT_THRESHOLD,
+    NULL AS CAT_OOB_COUNT,
+    NULL AS CAT_OOB_PERCENTAGE,
+    --
+    NULL AS DATE_MIN,
+    NULL AS DATE_MAX,
+    NULL AS DATE_VIOL_COUNT_MIN,
+    NULL AS DATE_VIOL_COUNT_MAX
+    
+    FROM cte_table1 t
+    CROSS JOIN table_stats ts
+    GROUP BY t.source_table, ts.TOTAL_ROWS
+
+    UNION ALL
+  
+  SELECT
+    t.SOURCE_TABLE,
+    'NULL' AS check_type, 
+    'PAYMENT_TYPE' AS col_name,
+    ts.TOTAL_ROWS,
+    ---
+    0.05 AS NULL_THRESHOLD,
+    COUNT_IF(PAYMENT_TYPE IS NULL) AS NULL_COUNT,
+    ROUND((COUNT_IF(PAYMENT_TYPE IS NULL) / ts.TOTAL_ROWS), 4) AS NULL_PERCENTAGE,
+    --
+    NULL AS NUM_MIN,
+    NULL AS NUM_MAX,
+    NULL AS NUM_VIOL_COUNT_MIN,
+    NULL AS NUM_VIOL_COUNT_MAX,
+    --
+    NULL AS CAT_IN_BOUND_VAR,
+    NULL AS CAT_THRESHOLD,
+    NULL AS CAT_OOB_COUNT,
+    NULL AS CAT_OOB_PERCENTAGE,
+    --
+    NULL AS DATE_MIN,
+    NULL AS DATE_MAX,
+    NULL AS DATE_VIOL_COUNT_MIN,
+    NULL AS DATE_VIOL_COUNT_MAX
+    
+    FROM cte_table1 t
+    CROSS JOIN table_stats ts
+    GROUP BY t.source_table, ts.TOTAL_ROWS
+
+
+)
+
+-- -- ===== NUMERIC checks =====
+-- , numeric AS (
+--   SELECT
+--     t.SOURCE_TABLE,
+--     'NUM' AS check_type, 
+--     'CONSUMPTION_AMOUNT' AS col_name,  -- Example numeric column
+--     ts.TOTAL_ROWS,
+--     ---
+--     NULL AS NULL_THRESHOLD,
+--     NULL AS NULL_COUNT,
+--     NULL AS NULL_PERCENTAGE,
+--     --
+--     0 AS NUM_MIN,           -- Minimum allowed value
+--     1000000 AS NUM_MAX,     -- Maximum allowed value  
+--     COUNT_IF(CONSUMPTION_AMOUNT < 0) AS NUM_VIOL_COUNT_MIN,
+--     COUNT_IF(CONSUMPTION_AMOUNT > 1000000) AS NUM_VIOL_COUNT_MAX,
+--     --
+--     NULL AS CAT_IN_BOUND_VAR,
+--     NULL AS CAT_THRESHOLD,
+--     NULL AS CAT_OOB_COUNT,
+--     NULL AS CAT_OOB_PERCENTAGE,
+--     --
+--     NULL AS DATE_MIN,
+--     NULL AS DATE_MAX,
+--     NULL AS DATE_VIOL_COUNT_MIN,
+--     NULL AS DATE_VIOL_COUNT_MAX
+    
+--     FROM cte_table1 t
+--     CROSS JOIN table_stats ts
+--     GROUP BY t.source_table, ts.TOTAL_ROWS
+-- )
+
+-- -- ===== DATE checks =====
+-- , date_checks AS (
+--   SELECT
+--     t.SOURCE_TABLE,
+--     'DATE' AS check_type, 
+--     'TRANSACTION_DATE' AS col_name,  -- Example date column
+--     ts.TOTAL_ROWS,
+--     ---
+--     NULL AS NULL_THRESHOLD,
+--     NULL AS NULL_COUNT,
+--     NULL AS NULL_PERCENTAGE,
+--     --
+--     NULL AS NUM_MIN,
+--     NULL AS NUM_MAX,
+--     NULL AS NUM_VIOL_COUNT_MIN,
+--     NULL AS NUM_VIOL_COUNT_MAX,
+--     --
+--     NULL AS CAT_IN_BOUND_VAR,
+--     NULL AS CAT_THRESHOLD,
+--     NULL AS CAT_OOB_COUNT,
+--     NULL AS CAT_OOB_PERCENTAGE,
+--     --
+--     '2020-01-01'::DATE AS DATE_MIN,     -- Minimum allowed date
+--     CURRENT_DATE() AS DATE_MAX,         -- Maximum allowed date
+--     COUNT_IF(TRANSACTION_DATE < '2020-01-01') AS DATE_VIOL_COUNT_MIN,
+--     COUNT_IF(TRANSACTION_DATE > CURRENT_DATE()) AS DATE_VIOL_COUNT_MAX
+    
+--     FROM cte_table1 t
+--     CROSS JOIN table_stats ts
+--     GROUP BY t.source_table, ts.TOTAL_ROWS
+-- )
+
+-- ===== CATEGORICAL checks =====
+, categorical AS (
+
+  SELECT
+    b.SOURCE_TABLE,
+    'CAT' AS check_type, 
+    'MARKET' AS col_name,
+    ts.TOTAL_ROWS,
+    ---
+    NULL AS NULL_THRESHOLD,
+    NULL AS NULL_COUNT,
+    NULL AS NULL_PERCENTAGE,
+    --
+    NULL AS NUM_MIN,
+    NULL AS NUM_MAX,
+    NULL AS NUM_VIOL_COUNT_MIN,
+    NULL AS NUM_VIOL_COUNT_MAX,
+    --
+    'SME|RESI, SME|RESI|IC' AS CAT_IN_BOUND_VAR,
+    0.05 AS CAT_THRESHOLD,
+    COUNT_IF(b.MARKET IS NOT NULL AND s.VALUE IS NULL) AS CAT_OOB_COUNT,
+    ROUND((COUNT_IF(b.MARKET IS NOT NULL AND s.VALUE IS NULL) / ts.TOTAL_ROWS), 4) AS CAT_OOB_PERCENTAGE,
+    --
+    NULL AS DATE_MIN,
+    NULL AS DATE_MAX,
+    NULL AS DATE_VIOL_COUNT_MIN,
+    NULL AS DATE_VIOL_COUNT_MAX
+    
+    FROM cte_table1 b
+    CROSS JOIN table_stats ts
+    LEFT JOIN TABLE(SPLIT_TO_TABLE('SME|RESI, SME|RESI|IC', '|')) AS s
+    ON UPPER(TRIM(b.MARKET)) = UPPER(TRIM(s.VALUE))
+    GROUP BY b.SOURCE_TABLE, ts.TOTAL_ROWS
+
+union all
+
+  SELECT
+    b.SOURCE_TABLE,
+    'CAT' AS check_type, 
+    'TARIFF_TYPE' AS col_name,
+    ts.TOTAL_ROWS,
+    ---
+    NULL AS NULL_THRESHOLD,
+    NULL AS NULL_COUNT,
+    NULL AS NULL_PERCENTAGE,
+    --
+    NULL AS NUM_MIN,
+    NULL AS NUM_MAX,
+    NULL AS NUM_VIOL_COUNT_MIN,
+    NULL AS NUM_VIOL_COUNT_MAX,
+    --
+    'DEEMED|FREEDOM|EXTENDED SUPPLY|FIXED|SVT' AS CAT_IN_BOUND_VAR,
+    0.05 AS CAT_THRESHOLD,
+    COUNT_IF(b.TARIFF_TYPE IS NOT NULL AND s.VALUE IS NULL) AS CAT_OOB_COUNT,
+    ROUND((COUNT_IF(b.TARIFF_TYPE IS NOT NULL AND s.VALUE IS NULL) / ts.TOTAL_ROWS), 4) AS CAT_OOB_PERCENTAGE,
+    --
+    NULL AS DATE_MIN,
+    NULL AS DATE_MAX,
+    NULL AS DATE_VIOL_COUNT_MIN,
+    NULL AS DATE_VIOL_COUNT_MAX
+    
+    FROM cte_table1 b
+    CROSS JOIN table_stats ts
+    LEFT JOIN TABLE(SPLIT_TO_TABLE('DEEMED|FREEDOM|EXTENDED SUPPLY|FIXED|SVT', '|')) AS s
+    ON UPPER(TRIM(b.TARIFF_TYPE)) = UPPER(TRIM(s.VALUE))
+    GROUP BY b.SOURCE_TABLE, ts.TOTAL_ROWS
+
+union all
+
+  SELECT
+    b.SOURCE_TABLE,
+    'CAT' AS check_type, 
+    'PAYMENT_TYPE' AS col_name,
+    ts.TOTAL_ROWS,
+    ---
+    NULL AS NULL_THRESHOLD,
+    NULL AS NULL_COUNT,
+    NULL AS NULL_PERCENTAGE,
+    --
+    NULL AS NUM_MIN,
+    NULL AS NUM_MAX,
+    NULL AS NUM_VIOL_COUNT_MIN,
+    NULL AS NUM_VIOL_COUNT_MAX,
+    --
+    'PAYG|DD|CC|PP' AS CAT_IN_BOUND_VAR,
+    0.05 AS CAT_THRESHOLD,
+    COUNT_IF(b.PAYMENT_TYPE IS NOT NULL AND s.VALUE IS NULL) AS CAT_OOB_COUNT,
+    ROUND((COUNT_IF(b.PAYMENT_TYPE IS NOT NULL AND s.VALUE IS NULL) / ts.TOTAL_ROWS), 4) AS CAT_OOB_PERCENTAGE,
+    --
+    NULL AS DATE_MIN,
+    NULL AS DATE_MAX,
+    NULL AS DATE_VIOL_COUNT_MIN,
+    NULL AS DATE_VIOL_COUNT_MAX
+    
+    FROM cte_table1 b
+    CROSS JOIN table_stats ts
+    LEFT JOIN TABLE(SPLIT_TO_TABLE('PAYG|DD|CC|PP', '|')) AS s
+    ON UPPER(TRIM(b.PAYMENT_TYPE)) = UPPER(TRIM(s.VALUE))
+    GROUP BY b.SOURCE_TABLE, ts.TOTAL_ROWS
+
+
+
+)
+
+
+, all_checks AS (
+  SELECT * FROM null_type
+  UNION ALL 
+  SELECT * FROM categorical
+)
+
+select 
+    $RUN_ID,
+    $PIPELINE_NAME,
+    $PIPELINE_START_TIME,
+    A.check_type,
+    A.col_name,
+    A.TOTAL_ROWS,
+    --
+    A.NULL_THRESHOLD,
+    A.NULL_COUNT,
+    A.NULL_PERCENTAGE,
+    --
+    A.NUM_MIN,
+    A.NUM_MAX,
+    A.NUM_VIOL_COUNT_MIN,
+    A.NUM_VIOL_COUNT_MAX,
+    --
+    A.CAT_IN_BOUND_VAR,
+    A.CAT_THRESHOLD,
+    A.CAT_OOB_COUNT,
+    A.CAT_OOB_PERCENTAGE,
+    --
+    A.DATE_MIN,
+    A.DATE_MAX,
+    A.DATE_VIOL_COUNT_MIN,
+    A.DATE_VIOL_COUNT_MAX,
+    CASE 
+        -- NULL CHECKS
+        WHEN A.NULL_PERCENTAGE > A.NULL_THRESHOLD THEN 'FAIL'
+        -- NUM CHECKS
+        WHEN A.NUM_VIOL_COUNT_MIN > 0 OR A.NUM_VIOL_COUNT_MAX > 0 THEN 'FAIL'
+        -- CAT CHECK
+        WHEN A.CAT_OOB_PERCENTAGE > A.CAT_THRESHOLD THEN 'FAIL'
+        -- DATE CHECK
+        WHEN A.DATE_VIOL_COUNT_MAX > 0 OR A.DATE_VIOL_COUNT_MIN > 0 THEN 'FAIL'
+        ELSE 'PASS' 
+    END AS INTEGRITY_STATUS
+from all_checks A
+;
